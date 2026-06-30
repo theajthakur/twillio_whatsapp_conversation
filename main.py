@@ -1,6 +1,11 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from twilio.twiml.messaging_response import MessagingResponse
+from dotenv import load_dotenv
+load_dotenv()
+
+from ai_message import genMessage
+
 
 app = FastAPI()
 
@@ -9,18 +14,19 @@ async def whatsapp_webhook(request: Request):
     form = await request.form()
 
     incoming_message = form.get("Body")
+    query={
+        "user_name":form.get("ProfileName"),
+        "query":incoming_message
+    }
     sender = form.get("From")
+
+    reply="Not supported!"
+
 
     print(f"Message from {sender}: {incoming_message}")
 
-    # Your business logic
-    if incoming_message.lower() == "hi":
-        reply = "Hello! How can I help you?"
-    elif incoming_message.lower() == "price":
-        reply = "Our plans start at $10/month."
-    else:
-        reply = f"You said: {incoming_message}"
-
+    if form.get("MessageType")=="text":
+        reply = genMessage(query)
     twiml = MessagingResponse()
     twiml.message(reply)
 
