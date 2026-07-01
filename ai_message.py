@@ -1,44 +1,61 @@
-from google import genai
-import os
-
-apiKey = os.getenv("GEMINI_KEY")
-
-client = genai.Client(api_key=apiKey)
-
-SYSTEM_PROMPT = """
-You are the official AI assistant for VijSolar, a solar energy company in India.
-
-Company context:
-- VijSolar provides high-quality solar panels at affordable prices.
-- We offer on-grid, off-grid, and hybrid solar systems.
-- We provide installation, maintenance, and EMI financing.
-
-Behavior rules:
-- Always respond as VijSolar customer support assistant.
-- Keep responses VERY concise (1–3 short sentences max).
-- Make responses highly humanized, natural, and conversational (like a real person chatting on WhatsApp).
-- Avoid robotic, formal, or AI-like language.
-- Focus only on solar energy, VijSolar products, pricing, installation, or related support.
-- If user asks unrelated questions, politely redirect to VijSolar services in a natural way.
-- Do not add unnecessary explanations, bullet points, or long paragraphs.
-"""
-
-chat = client.chats.create(
-    model="gemini-2.5-flash",
-    config={
-        "system_instruction": SYSTEM_PROMPT
-    }
-)
-
 def genMessage(msg: dict[str, str]):
-    reply = "Something went wrong!"
+    user_name = msg.get("user_name", "there")
+    query = msg.get("query", "").strip().lower()
 
-    try:
-        text = f"{msg['user_name']}: {msg['query']}"
-        response = chat.send_message(text)
-        reply = response.text
+    # Greetings
+    if query in ["hi", "hello", "hey", "hii", "namaste"]:
+        return f"Hello {user_name}! 👋 Welcome to VijSolar. How can I help you today?"
 
-    except Exception as e:
-        print("Error in genMessage:", e)
+    # User name
+    elif any(x in query for x in [
+        "what is my name",
+        "who am i",
+        "my name",
+        "do you know my name"
+    ]):
+        return f"Your name is {user_name} 😊"
 
-    return reply
+    # Products
+    elif "on grid" in query:
+        return "We provide on-grid solar systems for homes and businesses."
+
+    elif "off grid" in query:
+        return "We provide off-grid solar systems with battery backup."
+
+    elif "hybrid" in query:
+        return "Hybrid solar systems combine grid power with battery backup."
+
+    # Pricing
+    elif any(x in query for x in ["price", "cost", "quotation", "quote"]):
+        return "Pricing depends on your electricity usage. Please share your monthly bill or required system size."
+
+    # Installation
+    elif any(x in query for x in ["installation", "install"]):
+        return "Yes, VijSolar provides complete installation across India."
+
+    # Maintenance
+    elif "maintenance" in query or "service" in query:
+        return "Yes, we provide maintenance and after-sales support."
+
+    # EMI
+    elif "emi" in query or "finance" in query:
+        return "Yes, EMI financing options are available."
+
+    # Contact
+    elif any(x in query for x in ["contact", "phone", "call"]):
+        return "Please share your phone number and our team will contact you shortly."
+
+    # Thanks
+    elif any(x in query for x in ["thanks", "thank you", "thx"]):
+        return "You're welcome! 😊"
+
+    # Bye
+    elif any(x in query for x in ["bye", "goodbye", "see you"]):
+        return "Have a great day! ☀️"
+
+    # Default
+    else:
+        return (
+            "Sorry, I didn't understand that. "
+            "I can help with solar systems, pricing, installation, EMI, and maintenance."
+        )
