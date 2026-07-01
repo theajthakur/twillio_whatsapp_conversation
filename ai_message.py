@@ -8,10 +8,7 @@ def genMessage(msg: dict[str, str]):
 
     # User name
     elif any(x in query for x in [
-        "what is my name",
-        "who am i",
-        "my name",
-        "do you know my name"
+        "what is my name", "who am i", "my name", "do you know my name"
     ]):
         return f"Your name is {user_name} 😊"
 
@@ -52,10 +49,14 @@ def genMessage(msg: dict[str, str]):
     # Bye
     elif any(x in query for x in ["bye", "goodbye", "see you"]):
         return "Have a great day! ☀️"
+    
+    elif any(x in query for x in [
+        "bye", "goodbye", "see you", "ok", "okay", "okk", "k", "thanks", "thank you", "thx", "tc", "take care", "good night", "goodnight", "good day"
+    ]):
+        return f"You're welcome, {user_name}! 😊 If you need any help with solar panels, pricing, or installation, just send me a message. Have a great day! ☀️"
 
     # Default
     else:
         return (
             "Sorry, I didn't understand that. "
-            "I can help with solar systems, pricing, installation, EMI, and maintenance."
         )
